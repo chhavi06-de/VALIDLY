@@ -2,10 +2,12 @@ import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate.js';
 import { requireRole } from '../../middleware/requireRole.js';
 import { validate } from '../../middleware/validate.js';
+import { insights } from '../ai/ai.controller.js';
 import * as c from './campaigns.controller.js';
 import * as s from './campaigns.schema.js';
 import { founderWaitlist } from '../engagement/engagement.controller.js';
-import { founderWaitlistSchema } from '../engagement/engagement.schema.js'
+import { founderWaitlistSchema } from '../engagement/engagement.schema.js';
+
 const router = Router();
 
 router.use(authenticate, requireRole('FOUNDER'));
@@ -19,4 +21,6 @@ router.patch('/:id/close', validate(s.campaignIdSchema), c.close);
 router.delete('/:id', validate(s.campaignIdSchema), c.remove);
 router.get('/:id/waitlist', validate(founderWaitlistSchema), founderWaitlist);
 router.get('/:id/results', validate(s.campaignIdSchema), c.results);
+router.post('/:id/insights', validate(s.campaignIdSchema), insights);
+
 export default router;

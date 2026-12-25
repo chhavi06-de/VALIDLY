@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AiInsights } from "@/components/campaigns/AiInsights";
 import { DemandCard, type Demand } from "@/components/campaigns/DemandCard";
 import { Card } from "@/components/ui/Card";
 import { campaignsApi, fmtDate, inr, type CampaignResults } from "@/lib/campaigns";
@@ -48,6 +49,7 @@ export function ResultsPanel({ campaignId }: { campaignId: string }) {
   return (
     <>
       {demand && <DemandCard demand={demand} />}
+      <AiInsights campaignId={campaignId} />
 
       <Card className="mt-6">
         <div className="flex items-center justify-between">

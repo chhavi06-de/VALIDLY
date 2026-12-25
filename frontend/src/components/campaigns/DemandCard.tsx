@@ -12,7 +12,7 @@ const VERDICTS = {
   STRONG: { title: "Strong demand", action: "Proceed to launch evaluation", color: "text-green-700" },
   MODERATE: { title: "Moderate demand", action: "Modify and retest", color: "text-amber-700" },
   WEAK: { title: "Weak demand", action: "Stop or rethink the idea", color: "text-red-700" },
-  INCONCLUSIVE: { title: "Inconclusive", action: "Extend or rerun the test", color: "text-gray-700" },
+  INCONCLUSIVE: { title: "Inconclusive", action: "Extend or rerun the test", color: "text-ink-soft"},
 };
 
 export function DemandCard({ demand }: { demand: Demand }) {
