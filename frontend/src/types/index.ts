@@ -1,12 +1,15 @@
 export type Role = "FOUNDER" | "CONSUMER" | "ADMIN";
 export type VerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
+export type UserStatus = "ACTIVE" | "SUSPENDED";
 
 export interface User {
   id: string;
   name: string;
   email: string;
   role: Role;
-  isActive: boolean;
+  status: UserStatus;
+  createdAt?: string;
+  isActive?: boolean;
 }
 
 export interface FounderProfile {
