@@ -1,5 +1,4 @@
 import { prisma } from '../../config/db.js';
-import { ApiError } from '../../utils/ApiError.js';
 
 export async function upsertProfile(userId, data) {
   return prisma.consumerProfile.upsert({
@@ -11,6 +10,6 @@ export async function upsertProfile(userId, data) {
 
 export async function getProfile(userId) {
   const profile = await prisma.consumerProfile.findUnique({ where: { userId } });
-  if (!profile) throw new ApiError(404, 'Consumer profile not found');
-  return profile;
+  // New consumers have no profile yet. Return an empty one instead of a 404.
+  return profile ?? { userId, interests: [] };
 }

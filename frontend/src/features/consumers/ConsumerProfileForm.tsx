@@ -22,6 +22,12 @@ const ICONS: Record<string, ComponentType<{ className?: string }>> = {
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((i) => b.includes(i));
 
+// The backend sends { profile }. Accept either that shape or the profile itself.
+function readInterests(res: unknown): string[] {
+  const r = res as { interests?: string[]; profile?: { interests?: string[] } } | null | undefined;
+  return r?.profile?.interests ?? r?.interests ?? [];
+}
+
 export function ConsumerProfileForm() {
   const [interests, setInterests] = useState<string[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
@@ -32,8 +38,8 @@ export function ConsumerProfileForm() {
   useEffect(() => {
     consumersApi
       .getMine()
-      .then((p) => {
-        const mine = p.interests ?? [];
+      .then((res) => {
+        const mine = readInterests(res);
         setInterests(mine);
         setSaved(mine);
       })
@@ -62,7 +68,7 @@ export function ConsumerProfileForm() {
   return (
     <section
       aria-labelledby="interests-heading"
-      className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(18,23,31,0.04)]"
+      className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
     >
       {/* Header */}
       <div className="flex items-start gap-4 border-b border-line p-6">
@@ -105,25 +111,25 @@ export function ConsumerProfileForm() {
                   aria-pressed={on}
                   onClick={() => toggle(item)}
                   className={cn(
-                    "relative flex flex-col items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/15",
+                    "relative flex flex-col items-start gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/20",
                     on
                       ? "border-brand bg-brand-tint"
-                      : "border-line bg-surface hover:border-ink-soft/40 hover:bg-canvas"
+                      : "border-line bg-surface hover:border-brand/50 hover:bg-brand-tint"
                   )}
                 >
                   <span
                     className={cn(
                       "grid size-10 place-items-center rounded-xl transition-colors",
-                      on ? "bg-brand text-white" : "bg-canvas text-ink-soft"
+                      on ? "bg-brand text-black" : "bg-canvas text-ink-soft"
                     )}
                   >
                     <Icon className="size-5" />
                   </span>
-                  <span className={cn("text-sm font-medium", on ? "text-brand-dark" : "text-ink")}>{item}</span>
+                  <span className={cn("text-sm font-medium", on ? "text-brand" : "text-ink")}>{item}</span>
                   <span
                     aria-hidden
                     className={cn(
-                      "absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-brand text-white transition-all duration-200",
+                      "absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-brand text-black transition-all duration-200",
                       on ? "scale-100 opacity-100" : "scale-50 opacity-0"
                     )}
                   >
@@ -137,7 +143,7 @@ export function ConsumerProfileForm() {
       </div>
 
       {/* Footer */}
-      <div className="flex flex-col gap-3 border-t border-line bg-canvas/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-t border-line bg-canvas px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-soft" aria-live="polite">
           {interests.length === 0 ? (
             "Nothing selected yet"
@@ -154,7 +160,7 @@ export function ConsumerProfileForm() {
             </>
           )}
         </p>
-        <Button onClick={save} loading={saving} disabled={loading || !dirty} className="h-10 sm:min-w-36 text-black">
+        <Button onClick={save} loading={saving} disabled={loading || !dirty} className="h-10 text-black! sm:min-w-36">
           {!dirty && saved.length > 0 ? "Saved" : "Save interests"}
         </Button>
       </div>
