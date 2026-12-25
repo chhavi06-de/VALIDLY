@@ -1,17 +1,12 @@
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { createProfile, getProfile, updateProfile } from './founders.service.js';
-
-export const create = asyncHandler(async (req, res) => {
-  const profile = await createProfile(req.user.id, req.validated.body);
-  res.status(201).json({ success: true, data: { profile } });
-});
+import * as service from './founders.service.js';
 
 export const get = asyncHandler(async (req, res) => {
-  const profile = await getProfile(req.user.id);
-  res.json({ success: true, data: { profile } });
+  const profile = await service.getProfile(req.user.id);
+  res.json({ success: true, data: profile });
 });
 
-export const update = asyncHandler(async (req, res) => {
-  const profile = await updateProfile(req.user.id, req.validated.body);
-  res.json({ success: true, data: { profile } });
+export const save = asyncHandler(async (req, res) => {
+  const profile = await service.saveProfile(req.user.id, req.validated.body);
+  res.json({ success: true, data: profile });
 });

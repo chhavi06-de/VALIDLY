@@ -13,7 +13,7 @@ const passwordHash = await bcrypt.hash(password, 12);
 
 await prisma.user.upsert({
   where: { email },
-  update: {},
+  update: { passwordHash, role: 'ADMIN' },
   create: { name: 'Platform Admin', email, passwordHash, role: 'ADMIN' },
 });
 

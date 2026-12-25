@@ -1,19 +1,30 @@
 import { prisma } from '../../config/db.js';
 import { ApiError } from '../../utils/ApiError.js';
 
-export async function createProfile(userId, data) {
-  const existing = await prisma.founderProfile.findUnique({ where: { userId } });
-  if (existing) throw new ApiError(409, 'Founder profile already exists');
-  return prisma.founderProfile.create({ data: { userId, ...data } });
-}
+const select = {
+  businessName: true,
+  category: true,
+  description: true,
+  website: true,
+  verificationStatus: true,
+};
 
 export async function getProfile(userId) {
-  const profile = await prisma.founderProfile.findUnique({ where: { userId } });
-  if (!profile) throw new ApiError(404, 'Founder profile not found');
+  const profile = await prisma.founderProfile.findUnique({ where: { userId }, select });
+  if (!profile) throw new ApiError(404, 'Business profile not found');
   return profile;
 }
 
-export async function updateProfile(userId, data) {
-  await getProfile(userId);
-  return prisma.founderProfile.update({ where: { userId }, data });
+export async function saveProfile(userId, data) {
+  const existing = await prisma.founderProfile.findUnique({ where: { userId } });
+
+  // A rejected business goes back into the review queue when it is resubmitted.
+  const resubmit = existing?.verificationStatus === 'REJECTED';
+
+  return prisma.founderProfile.upsert({
+    where: { userId },
+    create: { userId, ...data },
+    update: { ...data, ...(resubmit && { verificationStatus: 'PENDING' }) },
+    select,
+  });
 }

@@ -74,7 +74,7 @@ model FounderProfile {
   verificationStatus VerificationStatus @default(PENDING)
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
-
+  category           String?
   @@map("founder_profiles")
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DemandCard, type Demand } from "@/components/campaigns/DemandCard";
 import { Card } from "@/components/ui/Card";
 import { campaignsApi, fmtDate, inr, type CampaignResults } from "@/lib/campaigns";
 
@@ -34,6 +35,7 @@ export function ResultsPanel({ campaignId }: { campaignId: string }) {
   }
   if (!data) return <p className="mt-6 text-sm text-ink-soft">Loading results...</p>;
 
+  const demand = (data as CampaignResults & { demand?: Demand }).demand;
   const topVotes = Math.max(0, ...data.variants.map((v) => v.votes));
   const stats = [
     ["Views", data.totals.views],
@@ -45,6 +47,8 @@ export function ResultsPanel({ campaignId }: { campaignId: string }) {
 
   return (
     <>
+      {demand && <DemandCard demand={demand} />}
+
       <Card className="mt-6">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Results</h2>
@@ -77,7 +81,7 @@ export function ResultsPanel({ campaignId }: { campaignId: string }) {
                 </p>
                 <p className="text-sm tabular-nums">{v.votes} vote{v.votes === 1 ? "" : "s"} ({v.votePercent}%)</p>
               </div>
-              <div className="mt-1.5 h-2 rounded bg-gray-100">
+              <div className="mt-1.5 h-2 rounded bg-line">
                 <div className="h-2 rounded bg-brand" style={{ width: `${v.votePercent}%` }} />
               </div>
               <p className="mt-1.5 text-xs text-ink-soft">

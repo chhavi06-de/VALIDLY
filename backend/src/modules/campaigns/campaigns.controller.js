@@ -1,6 +1,7 @@
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { toCampaignDto } from '../../utils/serializers.js';
 import * as service from './campaigns.service.js';
+import { scoreDemand } from './demand.js';
 
 export const create = asyncHandler(async (req, res) => {
   const campaign = await service.createCampaign(req.user.id, req.validated.body);
@@ -40,7 +41,8 @@ export const remove = asyncHandler(async (req, res) => {
   await service.deleteCampaign(req.validated.params.id, req.user.id);
   res.json({ success: true, message: 'Campaign deleted' });
 });
+
 export const results = asyncHandler(async (req, res) => {
   const data = await service.getCampaignResults(req.validated.params.id, req.user.id);
-  res.json({ success: true, data });
+  res.json({ success: true, data: { ...data, demand: scoreDemand(data) } });
 });
